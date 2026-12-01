@@ -180,12 +180,17 @@ Two self-contained agent skills live under [`skills/`](skills/) for agents that 
 - [`skills/isodia-diagram/SKILL.md`](skills/isodia-diagram/SKILL.md): modeling rules, MCP and headless rendering workflows, mandatory PNG visual QA, plus [`references/icons-and-ops.md`](skills/isodia-diagram/references/icons-and-ops.md) listing all 15 MCP tools, all 16 edit operations, and all 69 bundled icon IDs.
 - [`skills/isodia-walkthrough/SKILL.md`](skills/isodia-walkthrough/SKILL.md): walkthrough manifests, `prepare-walkthrough.ts`, `render-walkthrough-cards.ts`, full-JSON privacy review, `SHA256SUMS`, plus [`references/publication-checklist.md`](skills/isodia-walkthrough/references/publication-checklist.md).
 
-Install both locally into `~/.agents/skills/`:
+Install both into `~/.agents/skills/`, replacing any earlier copy:
 
 ```bash
-mkdir -p ~/.agents/skills
-cp -R skills/isodia-diagram skills/isodia-walkthrough ~/.agents/skills/
+bun run skills:install
 ```
+
+To install somewhere else, pass the skills directory, for example
+`bun run skills:install .claude/skills`. Without Bun, run `sh scripts/install-skills.sh`
+with the same optional argument. The skills drive Isodia from this checkout, so run
+`bun install --frozen-lockfile` here too. `test/skills.test.ts` fails if the diagram skill's
+reference drifts from the MCP tools, edit operations or icons in the code.
 
 ## Model and layout
 

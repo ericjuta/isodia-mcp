@@ -11,6 +11,7 @@
     "start": "bun src/server/index.ts",
     "mcp": "bun src/server/mcp-stdio.ts",
     "test": "bun test",
+    "skills:install": "sh scripts/install-skills.sh",
     "typecheck": "tsc --noEmit && cf workers types && tsc -p src/worker/tsconfig.json"
   },
   "dependencies": {
