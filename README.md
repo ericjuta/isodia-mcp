@@ -173,6 +173,20 @@ PORT=4410 ISODIA_DB=/tmp/busy-docs.db bun src/server/index.ts &
 bun examples/busy.ts --url http://127.0.0.1:4410 --out /tmp/busy-diagrams
 ```
 
+### Agent skills
+
+Two self-contained agent skills live under [`skills/`](skills/) for agents that read `SKILL.md` directories (for example `~/.agents/skills`, `.claude/skills`, or `.codex/skills`):
+
+- [`skills/isodia-diagram/SKILL.md`](skills/isodia-diagram/SKILL.md): modeling rules, MCP and headless rendering workflows, mandatory PNG visual QA, plus [`references/icons-and-ops.md`](skills/isodia-diagram/references/icons-and-ops.md) listing all 15 MCP tools, all 16 edit operations, and all 69 bundled icon IDs.
+- [`skills/isodia-walkthrough/SKILL.md`](skills/isodia-walkthrough/SKILL.md): walkthrough manifests, `prepare-walkthrough.ts`, `render-walkthrough-cards.ts`, full-JSON privacy review, `SHA256SUMS`, plus [`references/publication-checklist.md`](skills/isodia-walkthrough/references/publication-checklist.md).
+
+Install both locally into `~/.agents/skills/`:
+
+```bash
+mkdir -p ~/.agents/skills
+cp -R skills/isodia-diagram skills/isodia-walkthrough ~/.agents/skills/
+```
+
 ## Model and layout
 
 A project is one model: a shared list of **items** (name, icon, description) plus one or
