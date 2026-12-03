@@ -31,7 +31,7 @@ Standard MCP sequence:
 2. `search_icons({query})` for each component noun you are unsure about.
 3. `build_diagram({project, view?, nodes, edges, groups})` to replace a view with an automatically laid-out graph (edges flow upper-left to lower-right; each group becomes a titled colored region). Re-running `build_diagram` with the same `node.id` updates the existing item in place.
 4. `edit_diagram({project, view?, operations})` for targeted atomic edits (`move_item`, `move_region`, `update_item`, `connect`, `update_connector`, `add_region`, `update_region`, `add_text`, `auto_layout`, etc.). If any operation fails, nothing is saved.
-5. `render_diagram({project, view?, format: "png", width?: 1400})` and visually inspect the returned PNG.
+5. `render_diagram({project, view?, format: "png"})` (defaults to the view's canvas width clamped to 1600–3200 px; override with `width` 200–4800 if needed) and visually inspect the returned PNG.
 6. If any text sits behind an icon, overlaps a connector pill, or touches a region border, move the offending component or region with `edit_diagram` (`move_item` / `move_region`), re-render, and re-inspect. Repeat until clean.
 7. Export or share:
    - Static image for docs or tickets: PNG from `render_diagram`.
@@ -44,7 +44,7 @@ When authoring repo-checked-in Isoflow JSON directly (for example before running
 
 1. Validate model JSON with `parseModel` from `src/core/schema.ts`.
 2. Optionally construct views programmatically with `buildDiagram` / `applyOperations` from `src/core/model.ts`.
-3. Render each view to PNG with `renderViewSvg` (`src/core/render.ts`) plus `svgToPng` (`src/core/png.ts`) and visually inspect every PNG before committing.
+3. Render each view to PNG with `renderViewSvg` + `resolvePngWidth` (`src/core/render.ts`) and `svgToPng` (`src/core/png.ts`), and visually inspect every PNG before committing.
 
 ## Visual inspection checklist (required before delivery)
 

@@ -72,6 +72,12 @@ test('an agent can create a project, build a diagram, read it back and see it', 
   const png = Buffer.from(picture.type === 'image' ? picture.data : '', 'base64');
   expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
   expect(png.readUInt32BE(16)).toBe(800);
+
+  const adaptive = (await call('render_diagram', { project: 'checkout' })).content[0];
+  expect(adaptive).toMatchObject({ type: 'image', mimeType: 'image/png' });
+  const adaptivePng = Buffer.from(adaptive.type === 'image' ? adaptive.data : '', 'base64');
+  expect(adaptivePng.readUInt32BE(16)).toBeGreaterThanOrEqual(1600);
+  expect(adaptivePng.readUInt32BE(16)).toBeLessThanOrEqual(3200);
 });
 
 test('a failing edit comes back as a tool error naming the operation, and saves nothing', async () => {

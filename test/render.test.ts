@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { applyOperations, emptyModel } from '../src/core/model';
 import { connectorPath } from '../src/core/path';
 import { svgToPng } from '../src/core/png';
-import { renderViewSvg } from '../src/core/render';
+import { PNG_MAX_PIXELS, renderViewSvg, resolvePngWidth } from '../src/core/render';
 import type { Coords, View } from '../src/core/types';
 
 const row = (via?: Coords[]): View =>
@@ -134,4 +134,26 @@ test('an empty or whitespace-only label leaves the picture intact', async () => 
   expect(svg).toContain('>A</text>');
   expect(svg).toContain('>B</text>');
   expect(Buffer.from(await svgToPng(svg, 640)).subarray(1, 4).toString('latin1')).toBe('PNG');
+});
+
+test('resolvePngWidth adapts to the view canvas and enforces the pixel ceiling on tall views', () => {
+  // Small view clamps up to 1600; medium view matches natural 1:1 width; dense view clamps to 3200.
+  expect(resolvePngWidth(364, 244)).toBe(1600);
+  expect(resolvePngWidth(1919, 1145)).toBe(1919);
+  expect(resolvePngWidth(2768, 1637)).toBe(2768);
+  expect(resolvePngWidth(4396, 2579)).toBe(3200);
+
+  // Explicit widths up to 4800 are honoured when total pixels stay within PNG_MAX_PIXELS.
+  expect(resolvePngWidth(4396, 2579, 800)).toBe(800);
+  expect(resolvePngWidth(4396, 2579, 4396)).toBe(4396);
+  const wideCapped = resolvePngWidth(4396, 2579, 4800);
+  expect(wideCapped).toBeLessThan(4800);
+  expect(wideCapped * Math.round((wideCapped * 2579) / 4396)).toBeLessThanOrEqual(PNG_MAX_PIXELS);
+
+  // An extreme tall aspect ratio is capped by the pixel ceiling for both default and explicit requests.
+  const tallDefault = resolvePngWidth(400, 4000);
+  const tallExplicit = resolvePngWidth(400, 4000, 4800);
+  expect(tallDefault).toBe(tallExplicit);
+  expect(tallDefault).toBeLessThan(1600);
+  expect(tallDefault * Math.round((tallDefault * 4000) / 400)).toBeLessThanOrEqual(PNG_MAX_PIXELS);
 });

@@ -5,7 +5,7 @@ import pkg from '../../package.json';
 import { searchIcons, withReferencedIcons } from '../core/icons';
 import { applyOperations, buildDiagram, DiagramError, findView } from '../core/model';
 import { diagramSpecSchema, operationSchema } from '../core/operations';
-import { renderViewSvg } from '../core/render';
+import { PNG_WIDTH_MAX, PNG_WIDTH_MIN, renderViewSvg, resolvePngWidth } from '../core/render';
 import { ModelValidationError } from '../core/schema';
 import type { Model } from '../core/types';
 import { createMcpServer, type Rasterize } from './mcp';
@@ -44,7 +44,7 @@ const operationsSchema = z.object({ view: z.string().optional(), operations: z.a
 const renderSchema = z.object({
   view: z.string().optional(),
   format: z.enum(['png', 'svg']).default('png'),
-  width: z.coerce.number().int().min(200).max(4000).default(1400)
+  width: z.coerce.number().int().min(PNG_WIDTH_MIN).max(PNG_WIDTH_MAX).optional()
 });
 const iconQuerySchema = z.object({
   q: z.string().default(''),
@@ -70,10 +70,12 @@ export function createApp(store: Store, config: AppConfig): Hono {
 
   const renderResponse = async (model: Model, query: Record<string, string>): Promise<Response> => {
     const { view, format, width } = renderSchema.parse(query);
-    const { svg } = renderViewSvg(model, findView(model, view));
+    const rendered = renderViewSvg(model, findView(model, view));
     return format === 'svg'
-      ? new Response(svg, { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'no-store' } })
-      : new Response(await config.rasterize(svg, width), { headers: { 'content-type': 'image/png', 'cache-control': 'no-store' } });
+      ? new Response(rendered.svg, { headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'no-store' } })
+      : new Response(await config.rasterize(rendered.svg, resolvePngWidth(rendered.width, rendered.height, width)), {
+          headers: { 'content-type': 'image/png', 'cache-control': 'no-store' }
+        });
   };
 
   app.onError((error, c) => {

@@ -19,7 +19,7 @@ A **component** is the thing you describe. A **view** arranges components for on
 
 | You want to send | Use | What the recipient gets |
 | --- | --- | --- |
-| An image for a slide, ticket, or article | **Export → Download PNG of this view** | A static image of the active view. No clickable notes. |
+| An image for a slide, ticket, or article | **Export → Download PNG of this view** (or **Download SVG of this view**) | A static PNG (1600–3200 px wide) or lossless SVG of the active view. No clickable notes. |
 | A model someone can import and edit | **Export → Download model JSON** | A copy of the whole model, not just the active view. It does not follow later edits. |
 | A read-only link that follows edits | **Share** | A live project. The selected view is the starting view, not an access restriction. Anyone with the link can read it. |
 | A guided tour for a public article | [Published walkthrough](walkthroughs.md) | A public, versioned snapshot of selected views, with step links and an optional iframe. Later project edits do not change it. |
