@@ -127,3 +127,34 @@ test('bad input is a 400 that says what is wrong, not a 500', async () => {
   expect(await unknownIcon.json()).toEqual({ error: expect.stringContaining('Unknown icon "no-such-icon"') });
   expect(malformed.status).toBe(400);
 });
+
+test('render defaults to an adaptive PNG width and supports SVG and up to 4800px explicit widths', async () => {
+  const store = new Store(openSqlite(':memory:'));
+  const app = createApp(store, { publicUrl: 'https://diagrams.test', token: undefined, rasterize: svgToPng });
+  const { id } = store.createProject({ name: 'Shop' }, 'api');
+  await app.request(
+    `/api/projects/${id}/build`,
+    json({
+      groups: [{ id: 'core', name: 'Core' }],
+      nodes: [
+        { id: 'a', name: 'Gateway', icon: 'gateway', group: 'core' },
+        { id: 'b', name: 'Database', icon: 'database', group: 'core' }
+      ],
+      edges: [{ from: 'a', to: 'b', label: 'SQL' }]
+    })
+  );
+
+  const defaultPng = await app.request(`/api/projects/${id}/render`);
+  expect(defaultPng.status).toBe(200);
+  expect(defaultPng.headers.get('content-type')).toBe('image/png');
+  const bytes = Buffer.from(await defaultPng.arrayBuffer());
+  expect(bytes.readUInt32BE(16)).toBeGreaterThanOrEqual(1600);
+  expect(bytes.readUInt32BE(16)).toBeLessThanOrEqual(3200);
+
+  const svg = await app.request(`/api/projects/${id}/render?format=svg`);
+  expect(svg.status).toBe(200);
+  expect(svg.headers.get('content-type')).toContain('image/svg+xml');
+  expect(await svg.text()).toContain('<svg');
+
+  expect((await app.request(`/api/projects/${id}/render?width=4801`)).status).toBe(400);
+});

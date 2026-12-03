@@ -6,7 +6,7 @@ import { describeView } from '../core/describe';
 import { searchIcons, withReferencedIcons } from '../core/icons';
 import { applyOperations, buildDiagram, createView, deleteView, findView, updateView } from '../core/model';
 import { diagramSpecSchema, operationSchema } from '../core/operations';
-import { renderViewSvg } from '../core/render';
+import { PNG_WIDTH_MAX, PNG_WIDTH_MIN, renderViewSvg, resolvePngWidth } from '../core/render';
 import type { Store } from './store';
 
 /** Turn a rendered view into PNG bytes `width` pixels wide. Each runtime supplies its own. */
@@ -176,7 +176,13 @@ export function createMcpServer(store: Store, options: { publicUrl: string; rast
         project,
         view,
         format: z.enum(['png', 'svg']).optional().describe('Defaults to png.'),
-        width: z.number().int().min(200).max(4000).optional().describe('PNG width in pixels. Defaults to 1400.')
+        width: z
+          .number()
+          .int()
+          .min(PNG_WIDTH_MIN)
+          .max(PNG_WIDTH_MAX)
+          .optional()
+          .describe('PNG width in pixels (200-4800). Defaults to the view width clamped to 1600-3200, bounded by a 12 MP ceiling.')
       },
       annotations: { readOnlyHint: true, openWorldHint: false }
     },
@@ -185,7 +191,8 @@ export function createMcpServer(store: Store, options: { publicUrl: string; rast
       const target = findView(current.model, viewRef);
       const rendered = renderViewSvg(current.model, target);
       if (format === 'svg') return text(rendered.svg);
-      const png = await options.rasterize(rendered.svg, width ?? 1400);
+      const pngWidth = resolvePngWidth(rendered.width, rendered.height, width);
+      const png = await options.rasterize(rendered.svg, pngWidth);
       // btoa takes a binary string. Build it in chunks: spreading a whole picture into one call
       // would exceed the engine's argument limit.
       let binary = '';

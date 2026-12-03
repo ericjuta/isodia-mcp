@@ -421,3 +421,28 @@ export function renderViewSvg(model: Model, view: View, options: RenderOptions =
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}" width="${width}" height="${height}" font-family="${FONT_FAMILY}">${backdrop}${join(scene.regions)}${join(scene.connectors)}${join(scene.texts)}${join(scene.connectorLabels)}${join(scene.items)}</svg>`;
   return { svg, width, height };
 }
+
+/** Bounds for PNG export widths. */
+export const PNG_WIDTH_MIN = 200;
+export const PNG_WIDTH_MAX = 4800;
+/** Adaptive default width range: matches natural SVG width for small/medium views without blowing Worker memory. */
+export const PNG_DEFAULT_MIN_WIDTH = 1600;
+export const PNG_DEFAULT_MAX_WIDTH = 3200;
+/** Output pixel ceiling (~48 MiB RGBA pixmap in resvg-wasm) so tall or max-width renders stay safe in Workers. */
+export const PNG_MAX_PIXELS = 12_000_000;
+
+/**
+ * Pick the PNG width in pixels for a rendered view. When `requestedWidth` is omitted, matches the
+ * view's natural SVG width clamped to `1600..3200`. Both default and explicit widths are bounded by
+ * `PNG_MAX_PIXELS` so tall diagrams cannot exceed Worker memory.
+ */
+export function resolvePngWidth(naturalWidth: number, naturalHeight: number, requestedWidth?: number): number {
+  const target =
+    requestedWidth ??
+    Math.min(PNG_DEFAULT_MAX_WIDTH, Math.max(PNG_DEFAULT_MIN_WIDTH, Math.ceil(naturalWidth)));
+  const clamped = Math.min(PNG_WIDTH_MAX, Math.max(PNG_WIDTH_MIN, Math.round(target)));
+  if (naturalWidth <= 0 || naturalHeight <= 0) return clamped;
+  const aspect = naturalHeight / naturalWidth;
+  const maxForPixels = Math.max(PNG_WIDTH_MIN, Math.floor(Math.sqrt(PNG_MAX_PIXELS / aspect)));
+  return Math.min(clamped, maxForPixels);
+}
