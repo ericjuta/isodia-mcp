@@ -9,7 +9,7 @@ function Thumbnail({ project }: { project: ProjectSummary }) {
   useEffect(() => {
     let live = true;
     let created: string | null = null;
-    api.renderUrl(project.id, 720).then(
+    api.renderUrl(project.id, { width: 1200 }).then(
       (objectUrl) => {
         created = objectUrl;
         if (live) setUrl(objectUrl);

@@ -113,7 +113,7 @@ export function HistoryPanel(props: { projectId: string; revision: number; onRes
               <button
                 type="button"
                 className="btn quiet small"
-                onClick={async () => setPreview({ number: entry.number, url: await api.revisionRenderUrl(projectId, entry.number, 640) })}
+                onClick={async () => setPreview({ number: entry.number, url: await api.revisionRenderUrl(projectId, entry.number, 1200) })}
               >
                 Preview
               </button>
@@ -210,11 +210,21 @@ export function ExportPanel(props: { projectId: string; viewId: string }) {
         <button
           type="button"
           className="btn"
-          onClick={async () => download(await api.renderUrl(projectId, 2400, viewId), `${projectId}-${viewId}.png`)}
+          onClick={async () => download(await api.renderUrl(projectId, { view: viewId }), `${projectId}-${viewId}.png`)}
         >
           Download PNG of this view
         </button>
-        <span className="meta">Rendered on the server, the same picture agents see.</span>
+        <span className="meta">Sized to the view&apos;s canvas (1600–3200 px wide), the same picture agents see.</span>
+        <button
+          type="button"
+          className="btn"
+          onClick={async () =>
+            download(await api.renderUrl(projectId, { view: viewId, format: 'svg' }), `${projectId}-${viewId}.svg`)
+          }
+        >
+          Download SVG of this view
+        </button>
+        <span className="meta">Lossless vector export with icons embedded.</span>
       </div>
     </section>
   );

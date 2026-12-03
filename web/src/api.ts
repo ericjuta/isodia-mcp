@@ -142,8 +142,14 @@ export const api = {
   getShared: (token: string) => json<SharedProject>(`/api/shared/${token}`),
   getSharedRevision: (token: string) => json<{ revision: number }>(`/api/shared/${token}/revision`),
   /** Picture of one view; the first view when `view` is omitted. */
-  renderUrl: (id: string, width: number, view?: string) =>
-    objectUrl(`${project(id)}/render?width=${width}${view === undefined ? '' : `&view=${encodeURIComponent(view)}`}`),
+  renderUrl: (id: string, options: { width?: number; view?: string; format?: 'png' | 'svg' } = {}) => {
+    const params = new URLSearchParams();
+    if (options.format !== undefined) params.set('format', options.format);
+    if (options.width !== undefined) params.set('width', String(options.width));
+    if (options.view !== undefined) params.set('view', options.view);
+    const query = params.toString();
+    return objectUrl(`${project(id)}/render${query ? `?${query}` : ''}`);
+  },
   revisionRenderUrl: (id: string, number: number, width: number) =>
     objectUrl(`${project(id)}/revisions/${number}/render?width=${width}`),
   exportUrl: (id: string) => objectUrl(`${project(id)}/export`)
