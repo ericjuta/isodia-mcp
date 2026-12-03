@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { applyOperations, emptyModel } from '../src/core/model';
 import { connectorPath } from '../src/core/path';
 import { svgToPng } from '../src/core/png';
-import { PNG_MAX_PIXELS, renderViewSvg, resolvePngWidth } from '../src/core/render';
+import { PNG_MAX_PIXELS, renderScene, renderViewSvg, resolvePngWidth, tileCenter } from '../src/core/render';
 import type { Coords, View } from '../src/core/types';
 
 const row = (via?: Coords[]): View =>
@@ -156,4 +156,44 @@ test('resolvePngWidth adapts to the view canvas and enforces the pixel ceiling o
   expect(tallDefault).toBe(tallExplicit);
   expect(tallDefault).toBeLessThan(1600);
   expect(tallDefault * Math.round((tallDefault * 4000) / 400)).toBeLessThanOrEqual(PNG_MAX_PIXELS);
+});
+
+test('a connector search box does not bloat scene bounds or pull the diagram off-centre', () => {
+  // A* pads the search rectangle around a connector's anchors (and widens it further around
+  // obstacles). That invisible search area must not extend scene bounds beyond the items and
+  // visited route tiles.
+  const base = applyOperations(emptyModel('Centered'), undefined, [
+    { op: 'add_item', name: 'Start', tile: { x: 0, y: 6 } },
+    { op: 'add_item', name: 'Wall A', tile: { x: 1, y: 4 } },
+    { op: 'add_item', name: 'Wall B', tile: { x: 2, y: 4 } },
+    { op: 'add_item', name: 'End', tile: { x: 3, y: 2 } }
+  ]).model;
+  const connected = applyOperations(base, undefined, [{ op: 'connect', from: 'start', to: 'end' }]).model;
+
+  const baseBounds = renderScene(base, base.views[0]).bounds;
+  const connectedBounds = renderScene(connected, connected.views[0]).bounds;
+
+  // Every route tile stays inside the items' own footprint, so adding the connector cannot push
+  // the outer bounds out by hundreds of pixels of empty search-grid margin.
+  expect(baseBounds.minX - connectedBounds.minX).toBeLessThan(20);
+  expect(connectedBounds.maxX - baseBounds.maxX).toBeLessThan(20);
+  expect(baseBounds.minY - connectedBounds.minY).toBeLessThan(20);
+  expect(connectedBounds.maxY - baseBounds.maxY).toBeLessThan(20);
+});
+
+test('a connector waypoint extending outside its items is still fully framed', () => {
+  const { model } = applyOperations(emptyModel('Detour'), undefined, [
+    { op: 'add_item', name: 'A', tile: { x: 0, y: 0 } },
+    { op: 'add_item', name: 'B', tile: { x: 3, y: 0 } },
+    { op: 'connect', from: 'a', to: 'b', via: [{ x: 1, y: 6 }] }
+  ]);
+  const view = model.views[0];
+  const { bounds } = renderScene(model, view);
+  const waypoint = tileCenter({ x: 1, y: 6 });
+
+  // Waypoint centre plus outer casing stroke radius must lie inside the computed scene bounds.
+  expect(bounds.minX).toBeLessThan(waypoint.x - 5);
+  expect(bounds.maxX).toBeGreaterThan(waypoint.x + 5);
+  expect(bounds.minY).toBeLessThan(waypoint.y - 3);
+  expect(bounds.maxY).toBeGreaterThan(waypoint.y + 3);
 });
