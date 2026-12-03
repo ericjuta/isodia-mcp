@@ -186,23 +186,38 @@ export function renderScene(model: Model, view: View): Scene {
   };
 
   /**
-   * Transform for a `width` x `height` box lying on the tile plane with its corner on
-   * `originTile`.
+   * Transform and point projector for a tile-plane layer anchored at `originTile`.
    */
-  const plane = (originTile: Coords, orientation: TextOrientation, width: number, height: number): string => {
+  const planeTransform = (originTile: Coords, orientation: TextOrientation) => {
     const origin = center(originTile);
     const tx = orientation === 'Y' ? origin.x : origin.x - HALF_W;
     const ty = orientation === 'Y' ? origin.y - HALF_H : origin.y;
     const [a, b, c, d, e, f] = ISO_MATRIX[orientation];
+    return {
+      transform: `translate(${px(tx)} ${px(ty)}) matrix(${ISO_MATRIX[orientation].join(' ')})`,
+      project: (x: number, y: number): Coords => ({
+        x: a * x + c * y + e + tx,
+        y: b * x + d * y + f + ty
+      })
+    };
+  };
+
+  /**
+   * Transform for a `width` x `height` box lying on the tile plane with its corner on
+   * `originTile`, extending the scene bounds by the box's four corners.
+   */
+  const plane = (originTile: Coords, orientation: TextOrientation, width: number, height: number): string => {
+    const { transform, project } = planeTransform(originTile, orientation);
     for (const [x, y] of [
       [0, 0],
       [width, 0],
       [0, height],
       [width, height]
     ]) {
-      extend(a * x + c * y + e + tx, b * x + d * y + f + ty);
+      const point = project(x, y);
+      extend(point.x, point.y);
     }
-    return `translate(${px(tx)} ${px(ty)}) matrix(${ISO_MATRIX[orientation].join(' ')})`;
+    return transform;
   };
 
   const paint = (colorId: string | undefined): string =>
@@ -267,18 +282,43 @@ export function renderScene(model: Model, view: View): Scene {
     const points = path.tiles.map((tile) => `${tile.x * TILE + TILE / 2},${tile.y * TILE + TILE / 2}`).join(' ');
     const line = `fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}" points="${points}"`;
     const ink = inked(paint(connector.color), LINE_LIGHTNESS);
+    // Path tiles count away from the search area's far corner, so the layer is drawn mirrored
+    // along x and flipped back. Extend bounds only from the tiles the route actually visits (plus
+    // line casing and arrowhead reach), not the surrounding A* search rectangle.
+    const layer = planeTransform({ x: path.origin.x - path.size.width + 1, y: path.origin.y }, 'X');
+    const extendConnectorLocal = (localX: number, localY: number, radius: number): void => {
+      const point = layer.project(width - localX, localY);
+      // ISO_MATRIX.X maps a local circle of radius r into an ellipse bounded by r horizontally and
+      // ~0.58 * r vertically.
+      const reachY = radius * 0.58;
+      extend(point.x - radius, point.y - reachY);
+      extend(point.x + radius, point.y + reachY);
+    };
+    const casingRadius = stroke * 0.8;
+    for (const tile of path.tiles) {
+      extendConnectorLocal(tile.x * TILE + TILE / 2, tile.y * TILE + TILE / 2, casingRadius);
+    }
     let arrow = '';
     if (path.tiles.length >= 2) {
       const at = path.tiles[path.tiles.length - 2];
       const rotation = arrowRotation(at, path.tiles[path.tiles.length - 1]);
-      arrow = `<g transform="translate(${at.x * TILE + TILE / 2} ${at.y * TILE + TILE / 2}) rotate(${rotation})"><polygon fill="${ink}" stroke="${PAPER}" stroke-width="4" stroke-linejoin="round" points="17.58,17.01 0,-17.01 -17.58,17.01"/></g>`;
+      const cx = at.x * TILE + TILE / 2;
+      const cy = at.y * TILE + TILE / 2;
+      arrow = `<g transform="translate(${cx} ${cy}) rotate(${rotation})"><polygon fill="${ink}" stroke="${PAPER}" stroke-width="4" stroke-linejoin="round" points="17.58,17.01 0,-17.01 -17.58,17.01"/></g>`;
+      const rad = (rotation * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      for (const [vx, vy] of [
+        [17.58, 17.01],
+        [0, -17.01],
+        [-17.58, 17.01]
+      ]) {
+        extendConnectorLocal(cx + vx * cos - vy * sin, cy + vx * sin + vy * cos, 2);
+      }
     }
-    // Path tiles count away from the search area's far corner, so the layer is drawn mirrored
-    // along x and flipped back.
-    const projection = plane({ x: path.origin.x - path.size.width + 1, y: path.origin.y }, 'X', width, height);
     connectors.push({
       id: connector.id,
-      markup: `<g transform="${projection}"><g transform="translate(${width} 0) scale(-1 1)"><polyline stroke="${PAPER}" stroke-opacity="0.85" stroke-width="${px(stroke * 1.6)}" ${line}/><polyline stroke="${ink}" stroke-width="${stroke}" ${line}/>${arrow}</g></g>`
+      markup: `<g transform="${layer.transform}"><g transform="translate(${width} 0) scale(-1 1)"><polyline stroke="${PAPER}" stroke-opacity="0.85" stroke-width="${px(stroke * 1.6)}" ${line}/><polyline stroke="${ink}" stroke-width="${stroke}" ${line}/>${arrow}</g></g>`
     });
 
     if (connector.description) {
