@@ -164,7 +164,7 @@ bun scripts/registration-check.ts          # handshake against the stdio entry p
 
 `examples/busy.ts` is a worked example against a real repository: it builds five views
 (deployment, message path, durable work, trust boundaries, repository map) through the MCP
-server, saves a checkpoint and writes an SVG and a 1600 px PNG per view plus the model JSON.
+server, saves a checkpoint and writes an SVG and a canvas-sized PNG (1600–3200 px wide) per view plus the model JSON.
 `--png-only` skips the SVGs, which embed the icon artwork and are large. It runs against a live
 server and recreates its own project each time:
 

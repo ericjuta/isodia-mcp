@@ -17,7 +17,7 @@ Derived from `src/server/mcp.ts`, `src/core/operations.ts`, `src/core/types.ts`,
 5. `search_icons`: `{query, limit?}` -> search bundled isometric icons (empty query lists all; product synonyms like `postgres`, `kafka`, `s3`, `lambda` resolve to generic nouns).
 6. `build_diagram`: `{project, view?, nodes, edges?, groups?}` -> replace view with auto-laid-out graph.
 7. `edit_diagram`: `{project, view?, operations}` -> atomic batch of edits.
-8. `render_diagram`: `{project, view?, format?: "png" | "svg", width?: 200..4000}` -> defaults to PNG at 1400px width.
+8. `render_diagram`: `{project, view?, format?: "png" | "svg", width?: 200..4800}` -> defaults to PNG sized to the view width clamped to 1600–3200px (bounded by a 12 MP pixel ceiling).
 9. `manage_views`: `{project, action: "create" | "update" | "delete", view?, name?, description?, copyFrom?}`.
 10. `list_revisions`: `{project}` -> newest first.
 11. `restore_revision`: `{project, revision}` -> restores earlier revision as a new revision.

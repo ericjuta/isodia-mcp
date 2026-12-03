@@ -302,9 +302,10 @@ size it is read at, which is small.
   room around neighbouring items. Tight routes can still produce overlaps. Inspect the export
   at the reader's size.
 
-Default export width is 1400 px; the worked examples use 1600. Natural canvases run from
-about 2,300 to 3,600 px wide, so a 22 px label lands between 10 and 15 px in a 1600 px file.
-That is the budget. Judge every picture at the size a reader will meet it, not at full size.
+Default PNG export width tracks the view's natural SVG width, clamped to 1600–3200 px (with a 12 MP
+pixel ceiling so tall diagrams stay within Worker memory). Natural canvases run from about 1,900 to
+4,400 px wide, so small and medium views render at native 1:1 sharpness and a 22 px label stays at
+16–22 px across standard and dense views. Judge every picture at the size a reader will meet it.
 
 ## Drawing a diagram
 

@@ -62,7 +62,7 @@ export async function document(docs: Documentation): Promise<void> {
   async function pngBytes(project: string, view: string): Promise<Buffer> {
     const result = await client.callTool({
       name: 'render_diagram',
-      arguments: { project, view, format: 'png', width: 1600 }
+      arguments: { project, view, format: 'png' }
     });
     const parts = result.content as { type: string; data?: string; text?: string }[];
     if (result.isError) throw new Error(`render_diagram: ${parts[0]?.text ?? 'unknown error'}`);
