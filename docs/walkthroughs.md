@@ -101,6 +101,11 @@ reads the live project.
 | `steps[].view` | The id of the view the step shows; it must be one of `views` |
 | `steps[].component` | Optional: the id of a component placed in that view, outlined as the step's focus |
 
+Hard limits (`src/core/walkthrough.ts`): 1–30 steps; the walkthrough `title` and every
+`steps[].title` at most 100 chars; `steps[].body` at most 4000 chars; `articleUrl` at most 2000
+chars; step ids and the publication name match `/^[a-z0-9]+(?:-[a-z0-9]+)*$/` (max 100 chars); a
+prepared snapshot is at most 5 MiB.
+
 View and component ids are the `id` fields in the exported model, under `views` and `items`:
 
 ```bash
@@ -206,7 +211,7 @@ policy and does not add `X-Frame-Options` or another policy that blocks the arti
 The Worker reads `ISODIA_WALKTHROUGHS_DIR` when it is built, not while it runs. Each file is
 checked with the same rules as above, and an invalid file stops the build. Copying a file in or
 removing it takes effect with the next deploy, and rolling back to an older version brings back
-what that version published. See [Publish and withdraw walkthroughs](cloudflare.md#publish-and-withdraw-walkthroughs).
+what that version published. See [Publish and withdraw walkthroughs](cloudflare.md#publish-and-withdraw-walkthroughs). The separate reader-only Worker for one publication is described in [the Cloudflare guide](cloudflare.md#the-reader-only-worker).
 
 ## 6. Link and embed
 

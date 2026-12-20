@@ -1,9 +1,8 @@
 # isodia-mcp release verification
 
-Verified 2026-11-11 on Linux x64 with Docker 29.1.3 and Bun 1.4.4, after isodia became its own
-software: its own model schema, icon set and canvas, and no Isoflow, MUI, Quill or GSAP code in
-the dependency tree, and again after the public-release hardening (`916a745`). Re-check before
-relying on it.
+Status: verified · Last updated: 2026-11-19
+
+Verified 2026-11-11 on Linux x64 with Docker 29.1.3 and Bun 1.4.4, after isodia became its own software: its own model schema, icon set and canvas, and no Isoflow, MUI, Quill or GSAP code in the dependency tree, and again after the public-release hardening (`916a745`). The Cloudflare Worker evidence below was recorded 2026-11-19. Re-check before relying on it.
 
 ## What was proven, and how
 
@@ -44,9 +43,10 @@ relying on it.
   and stale-write `409`, an over-limit row refused with `413` and rolled back, deletion cascading
   to history and share links, reader routes and frame policy, a Chromium article embed and a
   blocked second origin, data and shares surviving a restart, revocation, and `503` without
-  `ISODIA_TOKEN`. `cf deploy --dry-run` then validates the Build Output (4.4 MiB, 1.6 MiB
-  compressed). Nothing has been deployed to Cloudflare; see the open items in
-  [`cloudflare.md`](cloudflare.md#not-proven-yet).
+  `ISODIA_TOKEN`. `cf deploy --dry-run` then validates the Build Output; the measured bundle size
+  is recorded in [`cloudflare.md`](../cloudflare.md#not-proven-yet). Nothing has been deployed to
+  Cloudflare; see the open items in
+  [`cloudflare.md`](../cloudflare.md#not-proven-yet).
 - **A revoked share page goes quiet.** One browser-check run in eleven used to fail with a 404 on
   `/api/shared/<token>/revision`: a share page whose link had been revoked kept asking for the
   revision every three seconds, and the check sometimes caught one. The page now stops asking
@@ -63,7 +63,7 @@ relying on it.
 ## Gate commands
 
     bun run typecheck                                   # Bun project, then the Worker against Workers runtime types
-    for f in scripts/*.ts; do bun build --target=bun --no-bundle "$f" >/dev/null || echo FAIL $f; done
+    for f in scripts/*.ts; do bun build --target=bun --no-bundle "$f" >/dev/null || { echo "FAIL $f"; exit 1; }; done   # also run by CI
     bun test                                            # unit and integration suites
     bun run build                                       # vite
     bun scripts/seed-demo.ts && bun scripts/browser-check.ts   # needs a running server and CHROME_PATH;

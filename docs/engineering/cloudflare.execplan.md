@@ -1,5 +1,7 @@
 # Run Isodia natively on Cloudflare
 
+Status: living · Last updated: 2026-11-19
+
 This is a living ExecPlan. Update Progress, Discoveries, Decisions and evidence as work lands. [Wayfinder #13](https://github.com/ericjuta/isodia-mcp/issues/13) tracks the work.
 
 ## Outcome

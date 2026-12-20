@@ -4,7 +4,7 @@
  *   bun scripts/worker-runtime-check.ts           runs the Worker on the dev server (no Worker build)
  *   bun scripts/worker-runtime-check.ts --built   builds it with `cf build` and runs the build output
  *
- * Both need the web app in dist/ (`bun run build`) and Node.js 22.18 or later for cf and Vite.
+ * Both need the web app in dist/ (`bun run build`) and Node.js 22.23 or later (24.22+ or 26.12+) for cf and Vite.
  * With --built, CHROME_PATH must name a Chrome or Chromium binary for the article-embed check.
  * Local Durable Object data lives in a scratch directory and is deleted afterwards.
  */

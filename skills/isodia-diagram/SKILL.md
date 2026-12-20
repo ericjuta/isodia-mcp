@@ -7,7 +7,7 @@ description: Build, edit, lay out, visually inspect, and share isometric archite
 
 Use this skill to author, lay out, render, and share isometric architecture diagrams with `isodia-mcp`. Diagrams use the open Isoflow JSON format: one project holds a shared catalog of `items` (components with names, icons, and notes) plus one or more `views` that place a subset of those items on an integer tile grid.
 
-Requires [Bun](https://bun.com/docs/installation) and [Node.js](https://nodejs.org/en/download) 22.12+ with dependencies installed (`bun install --frozen-lockfile` in your `isodia-mcp` checkout).
+Requires [Bun](https://bun.com/docs/installation) and [Node.js](https://nodejs.org/en/download) 22.12+ (22.23+, 24.22+ or 26.12+ for the Cloudflare `cf` CLI) with dependencies installed (`bun install --frozen-lockfile` in your `isodia-mcp` checkout).
 
 ## Core modeling rules
 

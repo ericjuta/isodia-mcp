@@ -7,13 +7,13 @@ description: Author, validate, render preview cards for, checksum, and prepare p
 
 Use this skill to turn an Isoflow architecture model into a versioned, public-safe interactive walkthrough snapshot with verified Open Graph / preview cards and SHA-256 checksums using `isodia-mcp`.
 
-Requires [Bun](https://bun.com/docs/installation) and [Node.js](https://nodejs.org/en/download) 22.12+ with dependencies installed (`bun install --frozen-lockfile` in your `isodia-mcp` checkout).
+Requires [Bun](https://bun.com/docs/installation) and [Node.js](https://nodejs.org/en/download) 22.12+ (22.23+, 24.22+ or 26.12+ for the Cloudflare `cf` CLI) with dependencies installed (`bun install --frozen-lockfile` in your `isodia-mcp` checkout).
 
 ## Conceptual model
 
 - **Model (`<slug>.isoflow.json`):** Source Isoflow JSON containing shared `items` (components with lasting technical notes) and focused `views`.
 - **Manifest (`<slug>.walkthrough.json`):** Author file (`schemaVersion: 1`) naming the walkthrough `title`, canonical `articleUrl`, ordered published `views[]`, and 1 to 30 ordered `steps[]` (`id`, `title`, `body`, `view`, optional `component`).
-- **Publication (`<slug>-v1.json`):** Immutable prepared snapshot written by `scripts/prepare-walkthrough.ts`. Trims unreferenced views/items/icons/colors/timestamps, embeds referenced bundled icons, and enforces a 5 MiB size limit.
+- **Publication (`<slug>-v1.json`, conventionally versioned):** Immutable prepared snapshot written by `scripts/prepare-walkthrough.ts`; the CLI refuses to overwrite an existing file and the name must be a lowercase slug. Trims unreferenced views/items/icons/colors/timestamps, embeds referenced bundled icons, and enforces a 5 MiB size limit.
 - **Cards (`cards/<step-id>.png`):** 1200x630 PNG preview cards rendered per step by `scripts/render-walkthrough-cards.ts`.
 - **Checksums (`SHA256SUMS`):** Pinned `sha256sum` of the reviewed publication file.
 
@@ -53,6 +53,7 @@ Hard schema constraints (`src/core/walkthrough.ts`):
 - `schemaVersion` must be `1`; `steps` must contain 1 to 30 unique step IDs.
 - `articleUrl` must be `https://` (or loopback `http://localhost` / `http://127.0.0.1` for local preview only), max 2000 chars, no credentials. Only this URL's exact origin may frame `/embed`.
 - Every `steps[].view` must appear in `views[]` (no duplicates in `views[]`), and every optional `steps[].component` must exist inside that step's view.
+- `title` and `steps[].title` are at most 100 chars; `steps[].body` is at most 4000 chars.
 
 ### 3. Prepare the publication snapshot
 

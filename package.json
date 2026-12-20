@@ -4,6 +4,9 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev:api": "bun src/server/index.ts --dev",
     "dev:web": "vite --config web/vite.config.ts",
@@ -12,7 +15,9 @@
     "mcp": "bun src/server/mcp-stdio.ts",
     "test": "bun test",
     "skills:install": "sh scripts/install-skills.sh",
-    "typecheck": "tsc --noEmit && cf workers types && tsc -p src/worker/tsconfig.json"
+    "typecheck": "tsc --noEmit && cf workers types && tsc -p src/worker/tsconfig.json",
+    "docs:index": "bun scripts/docs-index.ts",
+    "docs:check": "bun scripts/check-docs.ts"
   },
   "dependencies": {
     "@expo-google-fonts/ibm-plex-sans": "^0.4.1",
