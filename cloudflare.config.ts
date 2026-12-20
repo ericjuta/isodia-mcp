@@ -20,7 +20,7 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      /** Bearer token for the editor, API and MCP. Until it is set they answer 503. */
+      /** Bearer token for the API and MCP. Until it is set they answer 503. */
       ISODIA_TOKEN: bindings.secret()
     },
     exports: {

@@ -23,12 +23,17 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      # cf, and Vite with the Cloudflare plugin, run on Node.js 22.18 or later, not on Bun.
+      # cf runs on the latest minor release of each supported Node.js major (22.23+, 24.22+ or 26.12+), not on Bun.
       - uses: actions/setup-node@v6
         with:
           node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
+      - name: Parse every script with Bun
+        run: |
+          for f in scripts/*.ts; do
+            bun build --target=bun --no-bundle "$f" >/dev/null || { echo "FAIL $f"; exit 1; }
+          done
       - run: bun test
       - run: bun run build
       - name: Prove the first-use MCP and canvas flow in Chromium

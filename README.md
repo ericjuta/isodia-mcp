@@ -312,14 +312,15 @@ Report vulnerabilities privately through the repository's security advisories, n
 
 ## HTTP API
 
-`GET/POST /api/projects`, `GET/DELETE /api/projects/:id`, `PUT /api/projects/:id/model`,
-`POST /api/projects/:id/build`, `POST /api/projects/:id/operations`,
+`GET/POST /api/projects`, `GET/DELETE /api/projects/:id`, `GET /api/projects/:id/revision`,
+`PUT /api/projects/:id/model`, `POST /api/projects/:id/build`, `POST /api/projects/:id/operations`,
 `GET /api/projects/:id/render`, `GET /api/projects/:id/export`,
-`GET /api/projects/:id/revisions`, `POST /api/projects/:id/revisions/:n/restore`,
-`POST /api/projects/:id/checkpoints`, `GET/POST /api/projects/:id/shares`,
-`DELETE /api/shares/:token`, `GET /api/icons`, `POST /mcp`,
-and the public `GET /api/shared/:token`. When walkthroughs are on, `GET /api/walkthroughs/:id`,
-`/w/:id` and `/w/:id/embed` are public as well.
+`GET /api/projects/:id/revisions`, `GET /api/projects/:id/revisions/:number/render`,
+`POST /api/projects/:id/revisions/:number/restore`, `POST /api/projects/:id/checkpoints`,
+`GET/POST /api/projects/:id/shares`, `DELETE /api/shares/:token`, `GET /api/icons`, `GET /api/info`,
+`GET /healthz`, `POST /mcp`, and the public `GET /api/shared/:token` and
+`GET /api/shared/:token/revision`. When walkthroughs are on, `GET /api/walkthroughs/:id`,
+`/w/:id`, `/w/:id/embed` and `/w/:id.md` are public as well.
 
 ## Tests
 
@@ -328,7 +329,7 @@ bun test                                      # unit and integration suites
 bun scripts/seed-demo.ts                       # rebuild the two demo projects the browser check drives
 export CHROME_PATH=/usr/bin/chromium           # any Chrome or Chromium binary
 bun scripts/browser-check.ts                  # browser smoke test; needs both dev servers
-bun scripts/worker-runtime-check.ts           # the Cloudflare Worker in workerd; needs dist/ and Node.js 22.18+
+bun scripts/worker-runtime-check.ts           # the Cloudflare Worker in workerd; needs dist/ and Node.js 22.23+ (24.22+ or 26.12+) for cf
 bun scripts/mcp-demo.ts                       # MCP over stdio, end to end
 bun scripts/mcp-http-demo.ts                  # MCP over HTTP, end to end
 ```

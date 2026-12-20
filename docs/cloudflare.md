@@ -13,10 +13,25 @@ Isodia can run as one Cloudflare Worker instead of a Bun server or a Docker cont
 | Published walkthroughs | Reviewed files from `ISODIA_WALKTHROUGHS_DIR`, checked and bundled into the Worker when it is built. The Worker answers `/w/*` itself. |
 | PNG export | resvg compiled to WebAssembly, with IBM Plex Sans bundled. |
 
+## The reader-only Worker
+
+`cloudflare.config.ts` and `src/worker/index.ts` are the full Worker described above: editor,
+API, MCP, one `Workspace` Durable Object, and published walkthroughs. A second, separate Worker
+exists for publishing one reviewed walkthrough without the editor or workspace:
+`deploy/askgina-os-walkthrough/cloudflare.config.ts` with entry `src/worker/reader.ts`. It has no
+Durable Object, secret, editor, API or MCP. It serves `/w/*` and `/api/walkthroughs/*` plus the
+agent-discovery surface the full Worker does not: `/robots.txt`, `/sitemap.xml`, `/llms.txt`,
+`/llms-full.txt`, `/docs/llms.txt`, `/api/llms.txt`, `/openapi.json`, `/docs`, `/about`,
+`/privacy`, `/index.md`, `/.well-known/api-catalog` and `/.well-known/ard.json`; it serves the
+Ask Gina Open Graph images `/og-askgina-os-v1.png` and `/og/askgina-os-v1/<step>.png`; and for
+`askgina-os-v1` it lets `https://app.notion.com` and `https://www.notion.so` frame the embed in
+addition to the publication's `articleUrl` origin. `test/reader-worker.test.ts` covers these
+routes.
+
 ## Differences from the Bun server
 
 - **No stdio MCP.** Agents connect over HTTP to `/mcp`. The Agent panel shows only the HTTP configuration.
-- **Closed until configured.** Until `ISODIA_TOKEN` is set, the editor, API and MCP answer `503`. `/healthz`, live shares and published walkthroughs stay public.
+- **Closed until configured.** Until `ISODIA_TOKEN` is set, the API and `/mcp` answer `503`; the editor page is a static asset and still loads, but every API call it makes is refused. `/healthz`, live shares and published walkthroughs stay public.
 - **Links follow the request.** Editor and share links use the address the request arrived on, such as the `workers.dev` address or a custom domain. There is no `ISODIA_URL`.
 - **No fallback fonts in pictures.** IBM Plex Sans covers Latin scripts. Text in a script Plex lacks, such as Chinese or Arabic, renders as missing glyphs. On Bun, system fonts fill the gap. For Latin text, a Worker PNG is byte-identical to a Bun PNG.
 - **One row is at most 8 MB.** Each save stores the whole model in one row. A model larger than that, usually because of large custom icons, is refused with `413` and nothing changes.
@@ -27,7 +42,7 @@ Isodia can run as one Cloudflare Worker instead of a Bun server or a Docker cont
 ## Before you start
 
 - A Cloudflare account. Use the Workers Paid plan. The Free plan limits a Worker request to 10 ms of CPU time, and a PNG export needs far more: a 2400 px export took about 0.6 s of wall time in local tests.
-- [Bun](https://bun.com/docs/installation) 1.4.4 and [Node.js](https://nodejs.org/en/download) 22.18 or newer. `cf` and Vite run on Node.js.
+- [Bun](https://bun.com/docs/installation) 1.4.4 and [Node.js](https://nodejs.org/en/download) 22.23 or newer (24.22+ or 26.12+; `cf` supports the latest minor release of each supported Node.js major). `cf` and Vite run on Node.js.
 - For a deploy, sign in with `npx cf auth login`, or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Try it on your machine
@@ -146,5 +161,5 @@ The local and CI checks run the Worker in workerd, the Workers runtime, but not 
 
 - A real deploy, including the Durable Object and the secret.
 - CPU time of a 2400 px PNG export on Cloudflare. CI measures about 0.6 s of wall time locally.
-- Cold start on Cloudflare. CI reports the bundle at 4.4 MiB, 1.6 MiB compressed, with about 40 ms of local startup.
+- Cold start on Cloudflare. CI's deploy dry run measured a 4,520,359-byte bundle (about 4.3 MiB; 1,650,253 bytes gzip, about 1.6 MiB) with about 40 ms of local startup (2026-11-19).
 - A custom domain and Cloudflare Access.
