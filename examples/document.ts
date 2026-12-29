@@ -42,11 +42,13 @@ export function slug(view: string): string {
 /**
  * Reads `--url` and `--out`, builds every view and writes the files into `--out`.
  * `--png-only` skips the SVGs: they embed the icon artwork, so they are large and do not diff.
+ * `--width <px>` requests that PNG width; without it the renderer picks its adaptive width.
  */
 export async function document(docs: Documentation): Promise<void> {
   const url = argument('url', 'http://127.0.0.1:4400');
   const out = argument('out', 'docs/diagrams');
   const pngOnly = process.argv.includes('--png-only');
+  const width = argument('width', '');
 
   const client = new Client({ name: 'isodia-example', version: '0.0.1' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${url}/mcp`)));
@@ -62,7 +64,7 @@ export async function document(docs: Documentation): Promise<void> {
   async function pngBytes(project: string, view: string): Promise<Buffer> {
     const result = await client.callTool({
       name: 'render_diagram',
-      arguments: { project, view, format: 'png' }
+      arguments: { project, view, format: 'png', ...(width === '' ? {} : { width: Number(width) }) }
     });
     const parts = result.content as { type: string; data?: string; text?: string }[];
     if (result.isError) throw new Error(`render_diagram: ${parts[0]?.text ?? 'unknown error'}`);
