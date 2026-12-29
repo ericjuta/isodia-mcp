@@ -9,7 +9,10 @@
  * Writes numbered PNG frames and `frames.txt`, an ffmpeg concat list with each frame's real
  * duration. Turn them into the GIF with:
  *
- *   ffmpeg -f concat -i /tmp/demo-frames/frames.txt -vf "fps=8,scale=1000:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/sample/demo.gif
+ *   ffmpeg -f concat -i /tmp/demo-frames/frames.txt -vf "fps=8,scale=1600:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=32:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/sample/demo.gif
+ *
+ * The page is captured at device scale factor 2, so the frames are 2200x1280 and the GIF is
+ * 1600 px wide.
  *
  * The caption and the pointer are drawn by this script; everything else is the product.
  */
@@ -51,7 +54,7 @@ const CHECKOUT = ['web', 'cdn', 'waf', 'gateway', 'orders', 'db', 'psp'];
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
 try {
   const page = await browser.newPage();
-  await page.setViewport({ width: 1100, height: 640 });
+  await page.setViewport({ width: 1100, height: 640, deviceScaleFactor: 2 });
   await page.goto(`${URL_BASE}/p/${PROJECT}`, { waitUntil: 'networkidle2' });
 
   // The recording's own furniture: a caption saying who is acting, and a pointer headless Chrome lacks.
@@ -307,7 +310,12 @@ try {
   await pause(1000);
   const png = page.waitForResponse((response) => response.ok() && response.headers()['content-type']?.startsWith('image/png'), { timeout: 8000 });
   await press('.panel-body button', 'Download PNG of this view');
-  assert.equal((await (await png).buffer()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  const exported = await png;
+  // Chrome drops a fetch response body once the page has read it, so read the same URL again
+  // for the PNG signature.
+  assert.equal(exported.headers()['content-type'], 'image/png');
+  const bytes = new Uint8Array(await (await fetch(exported.url())).arrayBuffer());
+  assert.equal(Buffer.from(bytes.subarray(0, 8)).toString('hex'), '89504e470d0a1a0a');
   await pause(1800);
 
   const open = async (path: string, who: 'Reader' | 'Author', text: string) => {

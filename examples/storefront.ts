@@ -4,7 +4,7 @@
  * Usage, with an isodia server running:
  *
  *   PORT=4410 ISODIA_DB=/tmp/storefront.db bun src/server/index.ts &
- *   bun examples/storefront.ts --url http://127.0.0.1:4410 --out docs/sample --png-only
+ *   bun examples/storefront.ts --url http://127.0.0.1:4410 --out docs/sample --png-only --width 4396
  *
  * The view lives in `storefront-spec.ts`; `document.ts` builds it through the MCP server and
  * writes the files.
